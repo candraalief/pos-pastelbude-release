@@ -1,0 +1,22 @@
+name: Publish signed Android APK
+on:
+  push:
+    branches: [main]
+    paths: ['dist/*.apk.b64']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base64 -d dist/v1.6.0.apk.b64 > PastelBude.apk
+          echo 'a1fc988e633c6099eac8fa9c61d8b8ef32f3f5e2389aeb943069424a255c993d  PastelBude.apk' | sha256sum --check
+          gh release create v1.6.0 PastelBude.apk --target "$GITHUB_SHA" --title 'Pastel Bude v1.6.0' --notes 'Riwayat transaksi, cetak ulang, refund penuh dan rekap refund. Android 9+.'
